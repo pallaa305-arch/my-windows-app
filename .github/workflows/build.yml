@@ -1,0 +1,29 @@
+name: Build Windows EXE
+on:
+  workflow_dispatch:
+    inputs:
+      app_name:
+        description: 'App name'
+        required: true
+        default: 'MyApp'
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Create simple app
+        run: |
+          echo "console.log('Hello from ${{ github.event.inputs.app_name }}!');" > index.js
+          echo '{"name":"${{ github.event.inputs.app_name }}","version":"1.0.0","main":"index.js"}' > package.json
+      - name: Install pkg
+        run: npm install -g @yao-pkg/pkg
+      - name: Build EXE
+        run: pkg index.js --target win-x64 --output ${{ github.event.inputs.app_name }}.exe
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-exe
+          path: ${{ github.event.inputs.app_name }}.exe
